@@ -1,0 +1,24 @@
+[
+  {
+    "file": "lime.png",
+    "source": "회원 · 캐릭터 꾸미기.png",
+    "region": {
+      "left": 98,
+      "top": 143,
+      "width": 194,
+      "height": 215
+    },
+    "rawPixelSha256": "19b1902b5d100a9bd319062c14b04a9b4c764bd3e0eba95dc26493f7a733aa77"
+  },
+  {
+    "file": "blue.png",
+    "source": "회원 · 캐릭터 꾸미기 · 스카이 블루.png",
+    "region": {
+      "left": 98,
+      "top": 143,
+      "width": 194,
+      "height": 215
+    },
+    "rawPixelSha256": "45b7875cb5c8e38cff1167b4c4f9a4e6168bfff1bc3e4c9c2f3315786962fa60"
+  }
+]
