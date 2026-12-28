@@ -2,6 +2,7 @@ import {load,escape as e,registerMember,characterGrowth,outfits,isOutfitUnlocked
 import * as V from './views.js';
 import * as M from './mobile-views.js';
 import {clearGrowthEffects,showGrowthReward} from './growth-effects.js';
+import {connectBackend,refreshStoredVideos} from './backend-ui.js';
 const app=document.querySelector('#app');
 let state=load(localStorage), route=[], calendarMonth=9, calendarYear=2026, objectUrls=[], pendingHomeReward=null;
 const save=()=>{try{localStorage.setItem('onfit-v1',JSON.stringify(state));return true;}catch{toast('저장 공간이 부족합니다. 브라우저 저장 설정을 확인하세요.');return false;}};
@@ -43,6 +44,7 @@ function render(){clearGrowthEffects();objectUrls.forEach(URL.revokeObjectURL);o
   app.innerHTML=mobile?`<div class="mobile-shell page-${page}"><div class="status-bar"><b>9:41</b>${switcher}</div><header class="mobile-header">${page===home?`<a href="#/${role}/${home}" class="logo">ON<span>—</span>FIT</a>${role==='trainer'?V.badge('코치'):''}<button class="icon-button" aria-label="알림" data-action="notifications">${V.icon('bell')}</button>`:`<a class="icon-button" href="#/${role}/${home}" aria-label="홈으로">${V.icon('back')}</a><h2>${titles[page]||'ON—FIT'}</h2>`}</header><main class="mobile-content">${content}</main>${page==='character'?'<div class="home-indicator"></div>':mobileNav(page,role)}</div>`:standalone||role==='member'?`<main class="form-shell"><div class="brand-line"><a class="logo lime" href="#/${role}/${home}">ON—FIT</a><b>${role==='member'?'신규 회원':roleName(role)}</b>${switcher}</div>${content}</main>`:`${switcher}${sidebar(role,page)}<div class="workspace"><header class="topbar"><b>온핏 강남점</b><div><small>2026. 10. 15 (목)</small><button class="icon-button" aria-label="알림" data-action="notifications">${V.icon('bell')}</button></div></header><main class="workspace-content">${content}</main></div>`;
   if(page==='history')drawCalendar();
   const memo=document.querySelector('#coach-memo');if(memo&&state.coachMemo)memo.value=state.coachMemo;
+  refreshStoredVideos(state);
   document.title=`${document.querySelector('h1')?.textContent||'ON—FIT'} · ON-FIT`;
   if(role==='member'&&page==='home'&&pendingHomeReward){const reward=pendingHomeReward;pendingHomeReward=null;showGrowthReward(reward,{levelDialog:false});}
 }
@@ -84,9 +86,12 @@ document.addEventListener('submit',event=>{const form=event.target;if(!['survey-
   if(form.id==='survey-form'){const item={...data,id:crypto.randomUUID(),status:'pending'};delete item.consent;state.members.push(item);if(save())location.hash='/member/survey-done';}
   if(form.id==='consult-form'){registerMember(state,form.dataset.id,data);if(save())location.hash=`/${route[0]}/detail/${form.dataset.id}`;}
   if(form.id==='template-form'){state.template.title=data.title;state.template.fields=state.template.fields.map((f,i)=>(data[`label-${i}`]===undefined?f:{...f,label:data[`label-${i}`],required:data[`required-${i}`]==='필수'||data[`required-${i}`]==='on'}));if(data.newQuestion.trim())state.template.fields.push({key:'custom-'+crypto.randomUUID(),label:data.newQuestion.trim(),required:data.newRequired==='필수',type:data.newType==='긴 답변'?'textarea':'text',group:2});if(save())location.hash='/owner/template-done';}
-  if(form.id==='feedback-form'){state.feedback=data.feedback;state.feedbackTitle=data.title;state.feedbackSent=true;if(save()){toast('피드백을 회원에게 전달했습니다.');render();}}
+  if(form.id==='feedback-form'){state.feedback=data.feedback;state.feedbackTitle=data.title;state.feedbackSent=true;state.publishedFeedback={title:data.title,text:data.feedback};if(save()){toast('피드백을 회원에게 전달했습니다.');render();}}
   if(form.id==='meal-form'){state.meals.push({name:data.photo.name,memo:data.memo,createdAt:new Date().toISOString()});if(save()){toast('식단을 제출했습니다.');render();}}
   if(form.id==='invite-form'){const url=location.href.split('#')[0]+'#/trainer/registration';document.querySelector('#invite-result').innerHTML=`${e(data.email)} 코치에게 공유할 링크: <a class="text-link" href="${e(url)}">${e(url)}</a><br><small>이 데모에서는 이메일을 발송하지 않습니다.</small>`;}
 });
 window.addEventListener('hashchange',()=>{document.querySelector('#toast').classList.remove('visible');render();window.scrollTo(0,0);});
 render();
+app.inert=true;
+await connectBackend({getState:()=>state,setState:value=>{state=value;},save,render,toast,setReward:value=>{pendingHomeReward=value;}});
+app.inert=false;

@@ -1,0 +1,227 @@
+{
+  "seedVersion": 2,
+  "growthBaseXp": 20,
+  "highestCharacterLevel": 1,
+  "members": [
+    {
+      "id": "demo",
+      "name": "김민지",
+      "age": "28",
+      "phone": "010-****-1234",
+      "address": "천안시",
+      "job": "사무직",
+      "goal": "근력 향상",
+      "experience": "웨이트 6개월",
+      "time": "평일 저녁",
+      "status": "pending"
+    },
+    {
+      "id": "seed-0",
+      "name": "김민지",
+      "age": "28",
+      "phone": "010-****-1248",
+      "address": "천안시",
+      "job": "사무직",
+      "goal": "근력 향상",
+      "experience": "웨이트 6개월",
+      "time": "평일 저녁",
+      "status": "active",
+      "trainer": "박지훈",
+      "plan": "헬스 + PT 24회",
+      "duration": "3개월",
+      "startDate": "2026-12-21",
+      "locker": "사용 · 12번",
+      "clothing": "대여 · 3개월",
+      "memo": "평일 저녁 수업으로 안내"
+    },
+    {
+      "id": "seed-1",
+      "name": "박현우",
+      "age": "28",
+      "phone": "010-****-5621",
+      "address": "천안시",
+      "job": "사무직",
+      "goal": "근력 향상",
+      "experience": "웨이트 6개월",
+      "time": "평일 저녁",
+      "status": "active",
+      "trainer": "이하늘",
+      "plan": "헬스 + PT 24회",
+      "duration": "3개월",
+      "startDate": "2026-12-21",
+      "locker": "사용 · 12번",
+      "clothing": "대여 · 3개월",
+      "memo": "평일 저녁 수업으로 안내"
+    },
+    {
+      "id": "seed-2",
+      "name": "김서연",
+      "age": "28",
+      "phone": "010-****-8934",
+      "address": "천안시",
+      "job": "사무직",
+      "goal": "근력 향상",
+      "experience": "웨이트 6개월",
+      "time": "평일 저녁",
+      "status": "active",
+      "trainer": "박지훈",
+      "plan": "헬스 + PT 24회",
+      "duration": "3개월",
+      "startDate": "2026-12-21",
+      "locker": "사용 · 12번",
+      "clothing": "대여 · 3개월",
+      "memo": "평일 저녁 수업으로 안내"
+    },
+    {
+      "id": "seed-3",
+      "name": "최윤아",
+      "age": "28",
+      "phone": "010-****-2097",
+      "address": "천안시",
+      "job": "사무직",
+      "goal": "근력 향상",
+      "experience": "웨이트 6개월",
+      "time": "평일 저녁",
+      "status": "active",
+      "trainer": "배정 필요",
+      "plan": "헬스 + PT 24회",
+      "duration": "3개월",
+      "startDate": "2026-12-21",
+      "locker": "사용 · 12번",
+      "clothing": "대여 · 3개월",
+      "memo": "평일 저녁 수업으로 안내"
+    },
+    {
+      "id": "seed-4",
+      "name": "정다은",
+      "age": "28",
+      "phone": "010-****-4702",
+      "address": "천안시",
+      "job": "사무직",
+      "goal": "근력 향상",
+      "experience": "웨이트 6개월",
+      "time": "평일 저녁",
+      "status": "active",
+      "trainer": "한지훈",
+      "plan": "헬스 + PT 24회",
+      "duration": "3개월",
+      "startDate": "2026-12-21",
+      "locker": "사용 · 12번",
+      "clothing": "대여 · 3개월",
+      "memo": "평일 저녁 수업으로 안내"
+    },
+    {
+      "id": "seed-5",
+      "name": "이도현",
+      "age": "28",
+      "phone": "010-****-7713",
+      "address": "천안시",
+      "job": "사무직",
+      "goal": "근력 향상",
+      "experience": "웨이트 6개월",
+      "time": "평일 저녁",
+      "status": "active",
+      "trainer": "배정 필요",
+      "plan": "헬스 + PT 24회",
+      "duration": "3개월",
+      "startDate": "2026-12-21",
+      "locker": "사용 · 12번",
+      "clothing": "대여 · 3개월",
+      "memo": "평일 저녁 수업으로 안내"
+    }
+  ],
+  "template": {
+    "title": "신규 회원 등록 설문",
+    "fields": [
+      {
+        "key": "name",
+        "label": "이름",
+        "required": true,
+        "placeholder": "이름을 입력해 주세요",
+        "group": 0
+      },
+      {
+        "key": "age",
+        "label": "나이",
+        "required": true,
+        "type": "number",
+        "placeholder": "만 나이를 입력해 주세요",
+        "group": 0
+      },
+      {
+        "key": "phone",
+        "label": "연락처",
+        "required": true,
+        "type": "tel",
+        "placeholder": "휴대폰 번호를 입력해 주세요",
+        "group": 0
+      },
+      {
+        "key": "address",
+        "label": "주소",
+        "placeholder": "시 · 군 · 구",
+        "group": 0
+      },
+      {
+        "key": "job",
+        "label": "직업",
+        "placeholder": "직업을 입력해 주세요",
+        "group": 0
+      },
+      {
+        "key": "goal",
+        "label": "운동 목표",
+        "required": true,
+        "placeholder": "예: 근력 향상, 체력 개선",
+        "group": 1
+      },
+      {
+        "key": "experience",
+        "label": "운동 경험",
+        "placeholder": "예: 웨이트 6개월",
+        "group": 1
+      },
+      {
+        "key": "time",
+        "label": "희망 운동 시간",
+        "placeholder": "예: 평일 저녁",
+        "group": 1
+      },
+      {
+        "key": "injury",
+        "label": "이전에 치료받은 부위",
+        "placeholder": "예: 오른쪽 발목",
+        "group": 2
+      },
+      {
+        "key": "treatment",
+        "label": "치료 기간",
+        "placeholder": "예: 2026년 8월부터 4주간",
+        "group": 2
+      },
+      {
+        "key": "pain",
+        "label": "현재 아픈 부위",
+        "placeholder": "예: 무릎을 굽힐 때 왼쪽 무릎이 아파요.",
+        "group": 2
+      },
+      {
+        "key": "other",
+        "label": "기타",
+        "placeholder": "트레이너가 알아둘 사항이나 궁금한 점을 적어주세요.",
+        "type": "textarea",
+        "group": 2
+      }
+    ]
+  },
+  "feedback": "무릎과 발끝 방향이 잘 맞아요.\n올라올 때 발바닥 전체로 바닥을\n밀어내는 느낌을 유지해보세요.",
+  "feedbackTitle": "스쿼트",
+  "feedbackSent": false,
+  "exercise": [
+    true,
+    true,
+    false
+  ],
+  "meals": [],
+  "outfit": "lime"
+}
