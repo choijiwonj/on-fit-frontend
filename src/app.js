@@ -5,6 +5,7 @@ import {clearGrowthEffects,showGrowthReward} from './growth-effects.js';
 import {connectBackend,refreshStoredVideos} from './backend-ui.js';
 const app=document.querySelector('#app');
 let state=load(localStorage), route=[], calendarMonth=9, calendarYear=2026, objectUrls=[], pendingHomeReward=null;
+let demoConfig={};
 const save=()=>{try{localStorage.setItem('onfit-v1',JSON.stringify(state));return true;}catch{toast('저장 공간이 부족합니다. 브라우저 저장 설정을 확인하세요.');return false;}};
 function toast(message){const el=document.querySelector('#toast');el.textContent=message;el.classList.add('visible');clearTimeout(toast.timer);toast.timer=setTimeout(()=>el.classList.remove('visible'),3500);}
 const roleName=role=>({owner:'관장',trainer:'트레이너',member:'회원'}[role]);
@@ -36,6 +37,7 @@ function render(){clearGrowthEffects();objectUrls.forEach(URL.revokeObjectURL);o
   if(role==='member'&&page==='home')content=M.memberHome(state);
   if(page==='survey-done')content=V.heading('설문을 제출했어요','상담자가 응답을 확인한 뒤 회원 등록을 진행합니다.')+V.card('<h3>상담을 기다려 주세요</h3><p>이용권과 PT 일정은 상담할 때 함께 정해요.</p>');
   if(page==='template-done')content=V.heading('설문 양식을 저장했어요','앞으로 새로 전달하는 설문에 변경한 양식이 적용됩니다.')+V.card('<h3>'+e(state.template.title)+'</h3><p>저장 완료</p>')+'<div class="actions end">'+V.link('회원 관리로 이동','owner/registration')+'</div>';
+  if(demoConfig.publicDemo)content='<aside class="public-demo-note">체험용 데모 · 예시 정보만 입력해 주세요.<small>방문자별 데이터 · 파일 업로드 최대 3MB</small></aside>'+content;
   const mobile=(role==='member'&&!['survey','survey-done'].includes(page))||role==='trainer';const standalone=['registration','share','consult','members','detail','template','template-done'].includes(page);
   document.body.className=mobile?'member-mode '+role+'-mode':standalone||role==='member'?'form-mode '+(role==='member'?'survey-mode':''):'workspace-mode';
   const switcher=`<details class="role-switch"><summary aria-label="역할 전환">•••</summary><div>${['member','trainer','owner'].map(r=>`<a href="#/${r}/${r==='member'?'home':'dashboard'}" class="${role===r?'active':''}">${roleName(r)}</a>`).join('')}</div></details>`;
@@ -93,5 +95,5 @@ document.addEventListener('submit',event=>{const form=event.target;if(!['survey-
 window.addEventListener('hashchange',()=>{document.querySelector('#toast').classList.remove('visible');render();window.scrollTo(0,0);});
 render();
 app.inert=true;
-await connectBackend({getState:()=>state,setState:value=>{state=value;},save,render,toast,setReward:value=>{pendingHomeReward=value;}});
+await connectBackend({getState:()=>state,setState:value=>{state=value;},save,render,toast,setReward:value=>{pendingHomeReward=value;},setConfig:value=>{demoConfig=value;}});
 app.inert=false;

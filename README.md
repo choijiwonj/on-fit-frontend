@@ -1,5 +1,7 @@
 # ON-FIT 데모 · Python + SQLite
 
+Vercel 배포 설정이 포함되어 있습니다. 프론트엔드는 정적 파일로, Python API는 Vercel Function으로 실행합니다. Vercel 프로젝트에 **Private Blob 저장소**를 연결해야 하며, `BLOB_STORE_ID`와 Vercel의 자동 OIDC 자격 증명을 사용합니다. 저장소가 없으면 API는 503을 반환하며 임시 SQLite로 대체하지 않습니다. 공개 배포에서는 방문자별 데이터를 분리하고 파일당 3MB를 지원합니다. 로컬 실행은 기존 SQLite를 계속 사용합니다.
+
 제공된 gym-workout PNG 화면을 기준으로 만든 프론트엔드와 Python 기본 기능 백엔드입니다. Python 3.10 이상에서 외부 패키지 없이 실행합니다.
 
 ```sh
@@ -28,6 +30,7 @@ API 경로·파일 제한·저장 구조는 [backend/README.md](backend/README.m
 npm run check
 npm test
 python -m unittest backend.test_api -v
+python -m unittest backend.test_cloud -v
 ```
 
 로컬 design/, docs/, tmp/, output/ 자료는 GitHub 업로드에서 제외했습니다. DB와 업로드 파일도 저장소에 포함하지 않습니다.

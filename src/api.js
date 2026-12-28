@@ -1,6 +1,8 @@
 export class ApiError extends Error {
   constructor(message,status){super(message);this.status=status;}
 }
+let uploadLimit=50*1024*1024;
+export function configureApi(config={}){uploadLimit=config.uploadMaxBytes||50*1024*1024;}
 export async function request(path,{method='GET',body,version,timeout=20000}={}){
   const controller=new AbortController();
   const timer=setTimeout(()=>controller.abort(),timeout);
@@ -14,7 +16,7 @@ export async function request(path,{method='GET',body,version,timeout=20000}={})
 }
 export async function upload(file){
   if(!file||!file.size)throw new ApiError('파일을 선택해 주세요.',422);
-  if(file.size>50*1024*1024)throw new ApiError('파일은 50MB 이하로 선택해 주세요.',413);
+  if(file.size>uploadLimit)throw new ApiError(`파일은 ${Math.round(uploadLimit/1024/1024)}MB 이하로 선택해 주세요.`,413);
   const response=await fetch('/api/media',{method:'POST',headers:{'Content-Type':file.type||'application/octet-stream','X-Filename':encodeURIComponent(file.name)},body:file});
   const data=await response.json().catch(()=>({error:'업로드 응답을 확인할 수 없어요.'}));
   if(!response.ok)throw new ApiError(data.error||'파일 업로드에 실패했어요.',response.status);

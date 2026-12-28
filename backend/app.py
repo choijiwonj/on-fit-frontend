@@ -5,6 +5,7 @@ import argparse
 from contextlib import contextmanager
 import json
 import mimetypes
+import os
 import re
 import sqlite3
 import uuid
@@ -105,11 +106,27 @@ class Store:
             if expected is not None and row["version"] != expected:
                 raise ApiError(409, "다른 화면에서 데이터가 변경됐어요. 새로고침 후 다시 시도해 주세요.")
             state = json.loads(row["payload"])
-            extra = operation(state, db) or {}
+            extra = operation(state, MediaLookup(lambda media_id: db.execute("SELECT * FROM media WHERE id=?", (media_id,)).fetchone())) or {}
             version = row["version"] + 1
             db.execute("UPDATE demo_state SET payload=?,version=? WHERE id=1",
                        (json.dumps(state, ensure_ascii=False), version))
         return {"state": state, "version": version, "growth": growth(state), **extra}
+
+    def get_media(self, media_id):
+        with self.connect() as db:
+            return db.execute("SELECT * FROM media WHERE id=?", (media_id,)).fetchone()
+
+    def put_media(self, media_id, filename, kind, raw):
+        with self.connect() as db:
+            db.execute("INSERT INTO media VALUES(?,?,?,?,?)", (media_id, filename, kind, raw, now()))
+
+
+class MediaLookup:
+    def __init__(self, getter):
+        self.getter = getter
+
+    def media(self, media_id):
+        return self.getter(media_id)
 
 
 def validate_template(data):
@@ -211,7 +228,7 @@ def apply_operation(state, db, method, path, data):
         return
     if path == "/api/meals" and method == "POST":
         media_id = text(data, "mediaId", 80, True)
-        media = db.execute("SELECT filename,content_type FROM media WHERE id=?", (media_id,)).fetchone()
+        media = db.media(media_id)
         if not media or not media["content_type"].startswith("image/"):
             raise ApiError(422, "식단 사진을 먼저 올려 주세요.")
         meal = dict(id=str(uuid.uuid4()), name=media["filename"], memo=text(data, "memo", 2000),
@@ -224,7 +241,7 @@ def apply_operation(state, db, method, path, data):
             raise ApiError(422, "영상은 한 번에 1~10개 선택해 주세요.")
         videos = []
         for media_id in dict.fromkeys(ids):
-            media = db.execute("SELECT filename,content_type FROM media WHERE id=?", (media_id,)).fetchone()
+            media = db.media(media_id)
             if not media or not media["content_type"].startswith("video/"):
                 raise ApiError(422, "영상 파일을 먼저 올려 주세요.")
             if any(v["mediaId"] == media_id for v in state["videos"]):
@@ -255,6 +272,18 @@ def media_type(raw):
 
 class Handler(BaseHTTPRequestHandler):
     server_version = "OnFitDemo/1.0"
+
+    @property
+    def store(self):
+        return self._store if hasattr(self, "_store") else self.server.store
+
+    def allowed_host(self, host):
+        hostname = urlsplit("http://" + host).hostname
+        allowed = {"localhost", "127.0.0.1", "::1"}
+        if getattr(self, "public_demo", False):
+            allowed.update(os.environ.get(key, "") for key in ("VERCEL_URL", "VERCEL_BRANCH_URL", "VERCEL_PROJECT_PRODUCTION_URL"))
+            allowed.update(os.environ.get("ONFIT_ALLOWED_HOSTS", "").split(","))
+        return hostname in allowed
 
     def send_headers(self, status, kind, length, extra=None):
         self.send_response(status)
@@ -294,7 +323,7 @@ class Handler(BaseHTTPRequestHandler):
     def dispatch(self, method):
         try:
             host = self.headers.get("Host", "")
-            if urlsplit("http://" + host).hostname not in {"localhost", "127.0.0.1", "::1"}:
+            if not self.allowed_host(host):
                 raise ApiError(403, "로컬 데모에서만 사용할 수 있어요.")
             origin = self.headers.get("Origin")
             if origin and urlsplit(origin).netloc != host:
@@ -314,7 +343,7 @@ class Handler(BaseHTTPRequestHandler):
                 raise ApiError(400, "JSON 형식을 확인해 주세요.") from None
             if not isinstance(data, dict):
                 raise ApiError(422, "JSON 객체가 필요해요.")
-            result = self.server.store.mutate(lambda s, db: apply_operation(s, db, method, path, data), self.expected_version())
+            result = self.store.mutate(lambda s, db: apply_operation(s, db, method, path, data), self.expected_version())
             self.json_response(201 if method == "POST" and path in {"/api/surveys", "/api/meals", "/api/videos"} else 200, result)
         except ApiError as exc:
             self.json_response(exc.status, {"error": exc.message})
@@ -328,10 +357,10 @@ class Handler(BaseHTTPRequestHandler):
         if path == "/api/health":
             return self.json_response(200, {"status": "ok", "mode": "shared-local-demo", "storage": "sqlite"})
         if path == "/api/state":
-            return self.json_response(200, self.server.store.read())
+            return self.json_response(200, self.store.read())
         snapshot = None
         if path in {"/api/members", "/api/survey-template", "/api/character", "/api/meals", "/api/videos", "/api/feedback"} or path.startswith("/api/members/"):
-            snapshot = self.server.store.read()
+            snapshot = self.store.read()
             state = snapshot["state"]
             if path == "/api/members":
                 query = parse_qs(urlsplit(self.path).query)
@@ -352,8 +381,7 @@ class Handler(BaseHTTPRequestHandler):
             return self.json_response(200, {"growth": snapshot["growth"], "outfit": state["outfit"], "outfits": [{**o, "unlocked": state["highestCharacterLevel"] >= o["level"]} for o in OUTFITS]})
         match = re.fullmatch(r"/api/media/([a-f0-9-]{36})", path)
         if match:
-            with self.server.store.connect() as db:
-                media = db.execute("SELECT * FROM media WHERE id=?", (match[1],)).fetchone()
+            media = self.store.get_media(match[1])
             if not media:
                 raise ApiError(404, "파일을 찾을 수 없어요.")
             raw = media["data"]
@@ -383,7 +411,7 @@ class Handler(BaseHTTPRequestHandler):
         self.wfile.write(raw)
 
     def upload(self):
-        raw = self.body(MEDIA_LIMIT)
+        raw = self.body(getattr(self, "media_limit", MEDIA_LIMIT))
         kind = media_type(raw)
         if kind.startswith("image/") and len(raw) > 10 * 1024 * 1024:
             raise ApiError(413, "사진은 10MB 이하로 올려 주세요.")
@@ -392,8 +420,7 @@ class Handler(BaseHTTPRequestHandler):
         if not filename or len(filename) > 200 or any(ord(c) < 32 for c in filename):
             raise ApiError(422, "파일 이름을 확인해 주세요.")
         media_id = str(uuid.uuid4())
-        with self.server.store.connect() as db:
-            db.execute("INSERT INTO media VALUES(?,?,?,?,?)", (media_id, filename, kind, raw, now()))
+        self.store.put_media(media_id, filename, kind, raw)
         self.json_response(201, {"media": {"id": media_id, "name": filename, "contentType": kind, "size": len(raw), "url": f"/api/media/{media_id}"}})
 
     def do_GET(self):

@@ -1,0 +1,12 @@
+.git
+.data
+.venv
+node_modules
+tmp
+output
+design
+docs
+tests
+dist
+__pycache__
+.env*

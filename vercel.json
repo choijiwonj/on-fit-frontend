@@ -1,0 +1,19 @@
+{
+  "$schema": "https://openapi.vercel.sh/vercel.json",
+  "framework": null,
+  "buildCommand": "node scripts/build-static.mjs",
+  "outputDirectory": "dist",
+  "functions": {
+    "api/index.py": {
+      "maxDuration": 30,
+      "excludeFiles": "{tests/**,tmp/**,output/**,design/**,docs/**,.data/**,dist/**,node_modules/**,backend/test_*.py}"
+    }
+  },
+  "rewrites": [
+    {"source": "/api/:path*", "destination": "/api/index?__onfit_path=:path*"}
+  ],
+  "headers": [
+    {"source": "/(.*)", "headers": [{"key": "X-Content-Type-Options", "value": "nosniff"}]},
+    {"source": "/api/:path*", "headers": [{"key": "Cache-Control", "value": "no-store"}]}
+  ]
+}

@@ -1,4 +1,4 @@
-import {request,upload} from './api.js';
+import {request,upload,configureApi} from './api.js';
 import {escape as e} from './store.js';
 import {showGrowthReward} from './growth-effects.js';
 
@@ -10,9 +10,9 @@ export function refreshStoredVideos(state){
   if(title)title.textContent=`저장된 수업 영상 ${state.videos.length}개`;
 }
 
-export async function connectBackend({getState,setState,save,render,toast,setReward}){
+export async function connectBackend({getState,setState,save,render,toast,setReward,setConfig=()=>{}}){
   let version=0;
-  try{const result=await request('/state',{timeout:2500});version=result.version;setState(result.state);save();}
+  try{const result=await request('/state',{timeout:20000});version=result.version;setState(result.state);configureApi(result.config);setConfig(result.config||{});save();}
   catch{document.documentElement.dataset.backend='offline';return false;}
   document.documentElement.dataset.backend='connected';
   let queue=Promise.resolve(),draftTimer;
